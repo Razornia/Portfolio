@@ -375,13 +375,27 @@ section { position: relative; }
 }
 .card__title {
   font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
-  font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: .95;
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.12; overflow-wrap: anywhere; /* que las tildes no pisen el renglón de arriba */
 }
 .card__role { color: var(--accent-on-dark); font-weight: 600; }
 .card__desc {
   color: var(--muted-on-dark); font-size: .95rem;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
+
+/* Tarjetas vacías mientras cargan los proyectos */
+.card--loading { pointer-events: none; }
+.card--loading .card__media { background: rgba(255, 255, 255, .04); }
+.card--loading i { display: block; height: .8rem; background: rgba(255, 255, 255, .07); }
+.card--loading i:nth-child(1) { width: 35%; }
+.card--loading i:nth-child(2) { width: 60%; height: 2.1rem; }
+.card--loading i:nth-child(3) { width: 90%; }
+.card--loading i:nth-child(4) { width: 75%; margin-bottom: 4rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .card--loading { animation: card-wait 1.4s ease-in-out infinite alternate; }
+  @keyframes card-wait { to { opacity: .55; } }
+}
+.filter:disabled { opacity: .5; cursor: default; }
 
 /* Botón para ver todos los proyectos (solo con el filtro "Todos") */
 .work-more { display: flex; justify-content: center; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
@@ -536,9 +550,9 @@ section { position: relative; }
   padding: clamp(1.5rem, 4vw, 2.75rem);
 }
 .modal__kind { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-on-dark); }
-.modal__title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 5vw, 4rem); line-height: .95; margin-top: .4rem; }
+.modal__title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.12; margin-top: .4rem; overflow-wrap: anywhere; }
 .modal__role { color: var(--accent-on-dark); font-weight: 600; margin-top: .6rem; }
-.modal__desc { color: var(--muted-on-dark); font-size: 1.05rem; }
+.modal__desc { color: var(--muted-on-dark); font-size: 1.05rem; white-space: pre-line; overflow-wrap: anywhere; }
 .modal__link { margin-top: 1.25rem; }
 .modal__link[hidden] { display: none; }
 body.modal-open { overflow: hidden; }

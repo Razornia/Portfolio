@@ -1,10 +1,14 @@
 /* =========================================================
    Ignacio Caillon — Portfolio
-   Todo el contenido editable está arriba: PROJECTS, SKILLS e I18N.
+   Los proyectos se cargan desde el panel (admin.html) y vienen de Supabase.
+   Los textos fijos de la web están acá arriba: SKILLS e I18N.
    ========================================================= */
 
 /* ---------------------------------------------------------
-   PROYECTOS
+   PROYECTOS DE RESPALDO
+   Copia de los 10 proyectos originales. Solo se usa si Supabase no está configurado
+   (ver supabase-config.js) o no responde, para que la web nunca quede vacía.
+   Para cambiar los proyectos de la web usar el panel, no esta lista.
    - Se muestran en la grilla en este mismo orden.
    - tags: claves de TAGS (abajo). Con esas mismas se arma el filtro.
    - board:   2 o 3 piezas que arman la portada de la tarjeta (sobre el color "bg")
@@ -25,7 +29,7 @@ const ICON = {
   play: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.5 12 8l-7 4.5z"/></svg>',
 };
 
-const PROJECTS = [
+const FALLBACK_PROJECTS = [
   {
     id: "facm",
     title: "FACM UCA",
@@ -184,14 +188,15 @@ const TAGS = {
   audiovisual:   { es: "Audiovisual",       en: "Audiovisual" },
   strategy:      { es: "Estrategia",        en: "Strategy" }
 };
-// Con el filtro "Todos" se ven primero estos proyectos (los primeros de PROJECTS) y un botón para ver el resto
+// Con el filtro "Todos" se ven primero estos proyectos (los primeros según el orden) y un botón para ver el resto
 const FEATURED = 6;
 const tagLabel = (k) => (TAGS[k] ? TAGS[k][lang] : k);
 
 /* ---------------------------------------------------------
    TIRAS DEL CONTACTO (arriba y abajo de "¿Hablamos?")
    Cada ítem: [id del proyecto, imagen de /assets/img/work, proporción ancho/alto].
-   Tocar una imagen abre ese proyecto.
+   Tocar una imagen abre ese proyecto. Si el proyecto se oculta o se borra, su imagen
+   sale sola de la tira; los proyectos nuevos entran solos con su portada.
    --------------------------------------------------------- */
 const STRIP = {
   top: [
@@ -243,6 +248,9 @@ const I18N = {
     "work.filterAll": "Todos",
     "work.showing": "Mostrando {n} proyectos",
     "work.open": "Ver proyecto",
+    "work.empty": "Todavía no hay proyectos publicados.",
+    "work.loading": "Cargando proyectos…",
+    "modal.link": "Ver online",
     "about.label": "Sobre mí",
     "about.title": "Sobre mí",
     "about.p1": "Soy Licenciado en Comunicación Digital e Interactiva por la UCA. Hoy trabajo como Analista Jr. de Comunicación en Fundación Manos Verdes, donde llevo las redes, el sitio web y los newsletters del proyecto Sinergia Circular, sobre economía circular y medio ambiente.",
@@ -301,6 +309,9 @@ const I18N = {
     "work.filterAll": "All",
     "work.showing": "Showing {n} projects",
     "work.open": "View project",
+    "work.empty": "No projects published yet.",
+    "work.loading": "Loading projects…",
+    "modal.link": "View online",
     "about.label": "About me",
     "about.title": "About me",
     "about.p1": "I hold a degree in Digital and Interactive Communication from UCA (Pontifical Catholic University of Argentina). I currently work as a Junior Communications Analyst at Fundación Manos Verdes, managing social media, the website and newsletters for Sinergia Circular, a project on circular economy and the environment.",
@@ -355,6 +366,67 @@ function getInitialLang() {
 const t = (key) => I18N[lang][key] ?? I18N.es[key] ?? key;
 const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+/* ---------- Datos: Supabase, con respaldo ---------- */
+let PROJECTS = [];
+let loading = true; // mientras se espera a Supabase se ven tarjetas vacías
+
+const both = (es, en) => ({ es: es || "", en: en || es || "" }); // sin versión en inglés, se muestra la española
+const isImg = (u) => typeof u === "string" && /^(https:\/\/|assets\/)/.test(u);
+const imgList = (v) => (Array.isArray(v) ? v.filter(isImg) : []);
+
+const fromStatic = (p) => ({
+  id: p.id, tags: p.tags, bg: p.bg, year: p.year || "", client: "",
+  title: both(p.title), kind: p.kind, role: p.role, desc: p.desc, summary: p.desc,
+  board: p.board.map(W), gallery: p.gallery.map(W), link: p.link || null
+});
+
+const fromRow = (r) => {
+  const desc = both(r.description_es, r.description_en);
+  const summary = both(r.summary_es, r.summary_en);
+  const board = imgList([r.cover_url, ...(Array.isArray(r.cover_extra_urls) ? r.cover_extra_urls : [])]).slice(0, 3);
+  const gallery = imgList(r.gallery_urls);
+  const label = both(r.external_label_es, r.external_label_en);
+  return {
+    id: r.id,
+    tags: (r.tags || []).map((name) => Object.keys(TAGS).find((k) => TAGS[k].es === name)).filter(Boolean),
+    bg: /^#[0-9a-f]{6}$/i.test(r.bg_color || "") ? r.bg_color : "#2e2e31",
+    year: r.year || "", client: r.client || "",
+    title: both(r.title_es, r.title_en), kind: both(r.kind_es, r.kind_en), role: both(r.role_es, r.role_en),
+    desc: desc.es ? desc : summary, summary: summary.es ? summary : desc,
+    board, gallery: gallery.length ? gallery : board,
+    link: /^https?:\/\//i.test(r.external_url || "")
+      ? { url: r.external_url, label: label.es ? label : { es: I18N.es["modal.link"], en: I18N.en["modal.link"] } }
+      : null
+  };
+};
+
+// Los placeholders de supabase-config.js cuentan como "sin configurar"
+const hasSupabase = () => typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string"
+  && /^https:\/\/\S+$/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 && !/PEGAR/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
+
+async function loadProjects() {
+  if (!hasSupabase()) { PROJECTS = FALLBACK_PROJECTS.map(fromStatic); loading = false; return; }
+  // Lectura directa de la API de Supabase: la web pública no necesita bajar el SDK completo
+  const query = "select=id,title_es,title_en,tags,kind_es,kind_en,role_es,role_en,year,client,summary_es,summary_en,description_es,description_en,"
+    + "cover_url,cover_extra_urls,bg_color,gallery_urls,external_url,external_label_es,external_label_en"
+    + "&is_visible=eq.true&order=display_order.asc,created_at.desc";
+  const headers = { apikey: SUPABASE_ANON_KEY };
+  if (SUPABASE_ANON_KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`; // claves "anon" del formato anterior
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const res = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/projects?${query}`, { headers, signal: ctrl.signal });
+    if (!res.ok) throw new Error(`respuesta ${res.status}`);
+    PROJECTS = (await res.json()).map(fromRow);
+  } catch (err) {
+    console.warn("Supabase no respondió: se muestra la copia de respaldo de los proyectos.", err);
+    PROJECTS = FALLBACK_PROJECTS.map(fromStatic);
+  } finally {
+    clearTimeout(timer);
+    loading = false;
+  }
+}
+
 /* ---------- Render ---------- */
 let activeFilter = "all";
 let showAll = false; // solo cuenta con "Todos": con un tag elegido se ven todos los que coinciden
@@ -394,53 +466,93 @@ document.addEventListener("click", (e) => {
 });
 
 function renderProjects() {
+  $("#work-grid").setAttribute("aria-busy", String(loading));
+  if (loading) return renderLoading();
   // Barra de filtros: "Todos" + un botón por tag (con la cantidad de proyectos)
   const count = (k) => PROJECTS.filter((p) => p.tags.includes(k)).length;
   $("#work-filters").setAttribute("aria-label", t("work.filterLabel"));
-  $("#work-filters").innerHTML = [["all", t("work.filterAll"), PROJECTS.length], ...Object.keys(TAGS).map((k) => [k, tagLabel(k), count(k)])]
+  $("#work-filters").innerHTML = [["all", t("work.filterAll"), PROJECTS.length], ...Object.keys(TAGS).filter(count).map((k) => [k, tagLabel(k), count(k)])]
     .map(([k, label, n]) => `<button type="button" class="filter" data-filter="${k}" aria-pressed="${k === activeFilter}">${escapeHTML(label)}<sup>${n}</sup></button>`)
     .join("");
 
-  $("#work-grid").innerHTML = PROJECTS.map((p, i) => `
+  $("#work-grid").innerHTML = !PROJECTS.length ? `<p class="section-intro">${escapeHTML(t("work.empty"))}</p>` : PROJECTS.map((p, i) => `
     <article class="card" data-tags="${p.tags.join(" ")}">
       <div class="card__media" style="--board-bg: ${p.bg}">
         <div class="board board--${p.board.length}">
-          ${p.board.map((n) => `<img src="${W(n)}" alt="" loading="lazy" decoding="async">`).join("")}
+          ${p.board.map((url) => `<img src="${escapeHTML(url)}" alt="" loading="lazy" decoding="async">`).join("")}
         </div>
         <span class="card__num">${String(i + 1).padStart(2, "0")}</span>
       </div>
       <div class="card__body">
-        <p class="card__meta"><span>${escapeHTML(p.kind[lang])}</span>${p.year ? `<span>${p.year}</span>` : ""}</p>
-        <h3 class="card__title"><button type="button" class="card__btn" data-project="${p.id}">${escapeHTML(p.title)}</button></h3>
-        <p class="card__role">${escapeHTML(p.role[lang])}</p>
-        <p class="card__desc">${escapeHTML(p.desc[lang])}</p>
+        <p class="card__meta"><span>${escapeHTML(p.kind[lang])}</span>${p.year ? `<span>${escapeHTML(p.year)}</span>` : ""}</p>
+        <h3 class="card__title"><button type="button" class="card__btn" data-project="${escapeHTML(p.id)}">${escapeHTML(p.title[lang])}</button></h3>
+        ${p.role[lang] ? `<p class="card__role">${escapeHTML(p.role[lang])}</p>` : ""}
+        ${p.summary[lang] ? `<p class="card__desc">${escapeHTML(p.summary[lang])}</p>` : ""}
         <ul class="chips" role="list">${p.tags.map((k) => `<li>${escapeHTML(tagLabel(k))}</li>`).join("")}</ul>
         <span class="card__cta" aria-hidden="true">${escapeHTML(t("work.open"))} ${ICON.right}</span>
       </div>
     </article>`).join("");
   applyFilter(activeFilter, false);
 
-  // Tiras de trabajos alrededor del contacto
-  const tile = ([id, img, r], withCap) => {
-    const p = PROJECTS.find((x) => x.id === id);
-    return `
-    <button type="button" class="strip__item" data-project="${p.id}" data-tip="${escapeHTML(p.title)}"
-      aria-label="${escapeHTML(t("work.open"))}: ${escapeHTML(p.title)}" style="--r: ${r}; --board-bg: ${p.bg}">
-      <span class="strip__media"><img src="${W(img)}" alt="" loading="lazy" decoding="async"></span>
-      ${withCap ? `<span class="strip__cap">${escapeHTML(p.title)}</span>` : ""}
-    </button>`;
-  };
-  // 3 copias: la primera es la "real"; las otras dos solo completan el loop (ocultas para lectores de pantalla)
-  const track = (list, withCap) => {
-    const set = list.map((x) => tile(x, withCap)).join("");
-    const copy = set.replaceAll('class="strip__item"', 'class="strip__item" aria-hidden="true" tabindex="-1"');
-    return `<div class="strip__track">${set}${copy}${copy}</div>`;
-  };
-  $("#strip-top").innerHTML = track(STRIP.top, false);
-  $("#strip-bottom").innerHTML = track(STRIP.bottom, true);
-  startStrips();
-
+  renderStrips();
   observeReveals();
+}
+
+// Tarjetas vacías mientras llegan los proyectos (ocupan el mismo lugar para que la página no salte)
+function renderLoading() {
+  $("#work-count").textContent = "";
+  $("#work-status").textContent = t("work.loading");
+  $("#work-filters").innerHTML = ["work.filterAll", ...Object.keys(TAGS)].map((k) => `<button type="button" class="filter" disabled>${escapeHTML(TAGS[k] ? tagLabel(k) : t(k))}<sup>&nbsp;</sup></button>`).join("");
+  $("#work-grid").innerHTML = `<div class="card card--loading" aria-hidden="true"><div class="card__media"></div><div class="card__body"><i></i><i></i><i></i><i></i></div></div>`.repeat(FEATURED);
+  ["#strip-top", "#strip-bottom"].forEach((sel) => { $(sel).hidden = true; });
+  observeReveals();
+}
+
+/* Tiras de trabajos alrededor del contacto */
+const ratios = new Map(); // proporción de las portadas nuevas: se mide al cargarlas
+function measure(url) {
+  if (ratios.has(url)) return;
+  ratios.set(url, 1);
+  const img = new Image();
+  img.onload = () => {
+    const r = Math.min(1.9, Math.max(0.46, img.naturalWidth / img.naturalHeight));
+    if (Math.abs(r - 1) < 0.02) return;
+    ratios.set(url, r);
+    renderStrips();
+  };
+  img.src = url;
+}
+function stripRows() {
+  const rows = [STRIP.top, STRIP.bottom].map((list) => list.map(([, name, r]) => {
+    const url = W(name);
+    const p = PROJECTS.find((x) => x.board.includes(url) || x.gallery.includes(url));
+    return p && { p, url, r };
+  }).filter(Boolean));
+  const used = new Set(rows.flat().map((x) => x.p.id));
+  PROJECTS.filter((p) => !used.has(p.id) && p.board.length).forEach((p, i) => {
+    const url = p.board[0];
+    measure(url);
+    rows[i % 2].unshift({ p, url, r: ratios.get(url) });
+  });
+  // Con muy pocas piezas se repiten, para que la tira cubra el ancho de la pantalla
+  return rows.map((list) => { let out = list; while (out.length && out.length < 6) out = out.concat(list); return out; });
+}
+function renderStrips() {
+  const tile = ({ p, url, r }, withCap) => `
+    <button type="button" class="strip__item" data-project="${escapeHTML(p.id)}" data-tip="${escapeHTML(p.title[lang])}"
+      aria-label="${escapeHTML(t("work.open"))}: ${escapeHTML(p.title[lang])}" style="--r: ${r}; --board-bg: ${p.bg}">
+      <span class="strip__media"><img src="${escapeHTML(url)}" alt="" loading="lazy" decoding="async"></span>
+      ${withCap ? `<span class="strip__cap">${escapeHTML(p.title[lang])}</span>` : ""}
+    </button>`;
+  // 3 copias: la primera es la "real"; las otras dos solo completan el loop (ocultas para lectores de pantalla)
+  const rows = stripRows();
+  ["#strip-top", "#strip-bottom"].forEach((sel, i) => {
+    const set = rows[i].map((x) => tile(x, i === 1)).join("");
+    const copy = set.replaceAll('class="strip__item"', 'class="strip__item" aria-hidden="true" tabindex="-1"');
+    $(sel).hidden = !set;
+    $(sel).innerHTML = set ? `<div class="strip__track">${set}${copy}${copy}</div>` : "";
+  });
+  startStrips();
 }
 
 /* Movimiento de las tiras: se anima cada pieza por separado (no la tira entera).
@@ -453,6 +565,7 @@ function startStrips() {
   ["#strip-top", "#strip-bottom"].forEach((sel, i) => {
     const strip = $(sel);
     const items = $$(".strip__item", strip);
+    if (!items.length) return;
     const perSet = items.length / 3;
     items.forEach((it) => it.getAnimations().forEach((a) => a.cancel()));
     const shift = items[perSet].offsetLeft - items[0].offsetLeft; // ancho de un juego, con los espacios
@@ -466,7 +579,7 @@ function startStrips() {
 }
 function syncStripToggle() {
   const btn = $("#strip-toggle");
-  btn.hidden = false;
+  btn.hidden = !$(".strip__item");
   btn.innerHTML = `${stripsPaused ? ICON.play : ICON.pause} <span>${t(stripsPaused ? "contact.play" : "contact.pause")}<span class="sr-only"> ${t("contact.motion")}</span></span>`;
 }
 $("#strip-toggle").addEventListener("click", () => {
@@ -540,13 +653,15 @@ const carousel = {
 
   build(p) {
     const n = p.gallery.length;
+    this.root = null; this.slides = []; this.index = 0;
+    if (!n) { $("#modal-media").innerHTML = ""; return; }
     $("#modal-media").innerHTML = `
       <div class="carousel${n === 1 ? " carousel--single" : ""}" aria-roledescription="carousel" style="--board-bg: ${p.bg}">
         <div class="carousel__viewport">
           <div class="carousel__track">
-            ${p.gallery.map((name, i) => `
+            ${p.gallery.map((url, i) => `
               <button type="button" class="carousel__slide" data-slide="${i}" aria-label="${i + 1} / ${n}">
-                <img src="${W(name)}" alt="${escapeHTML(p.title)} — ${i + 1}/${n}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async">
+                <img src="${escapeHTML(url)}" alt="${escapeHTML(p.title[lang])} — ${i + 1}/${n}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async">
               </button>`).join("")}
           </div>
         </div>
@@ -620,8 +735,8 @@ function openProject(id) {
   const p = PROJECTS.find((x) => x.id === id);
   if (!p) return;
   carousel.build(p);
-  $("#modal-kind").textContent = p.kind[lang] + (p.year ? ` · ${p.year}` : "");
-  $("#modal-title").textContent = p.title;
+  $("#modal-kind").textContent = [p.kind[lang], p.client, p.year].filter(Boolean).join(" · ");
+  $("#modal-title").textContent = p.title[lang];
   $("#modal-role").textContent = p.role[lang];
   $("#modal-desc").textContent = p.desc[lang];
   $("#modal-tags").innerHTML = p.tags.map((k) => `<li>${escapeHTML(tagLabel(k))}</li>`).join("");
@@ -766,5 +881,7 @@ window.addEventListener("scroll", () => { if (tipTarget) { tip.classList.remove(
 
 /* ---------- Inicio ---------- */
 $("#year").textContent = new Date().getFullYear();
+if (!hasSupabase()) loadProjects(); // sin Supabase no hay nada que esperar
 applyLang(lang);
+if (loading) loadProjects().then(renderProjects);
 requestAnimationFrame(() => document.body.classList.add("is-loaded"));

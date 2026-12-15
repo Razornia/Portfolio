@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel — Ignacio Caillon</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f2f1ec">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..100,300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=19">
+  <link rel="stylesheet" href="./admin.css?v=1">
+</head>
+<body class="admin">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="header admin-header">
+    <div class="header__inner">
+      <p class="brand">Ignacio Caillon <span class="brand__star" aria-hidden="true">✦</span> <span class="brand__panel">Panel</span></p>
+      <div class="header__actions">
+        <a class="btn btn--outline btn--sm" href="./index.html">Ver la web</a>
+        <button type="button" class="btn btn--dark btn--sm" id="logout" hidden>Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main" id="main" tabindex="-1">
+    <!-- Avisos generales: guardado, errores -->
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+    <section data-view="loading" class="view view--narrow"><p class="hint">Cargando…</p></section>
+
+    <section data-view="setup" class="view view--narrow" hidden>
+      <h1 class="admin-title">Falta conectar Supabase</h1>
+      <p>El panel necesita los datos del proyecto de Supabase en el archivo <strong>supabase-config.js</strong>. El paso a paso está en <strong>supabase/SUPABASE_SETUP.md</strong>.</p>
+      <p>Mientras tanto la web sigue funcionando con los proyectos de respaldo.</p>
+    </section>
+
+    <section data-view="login" class="view view--narrow" hidden>
+      <h1 class="admin-title">Ingresar</h1>
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" spellcheck="false" autocapitalize="none" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <div class="row">
+          <button type="submit" class="btn btn--accent">Ingresar</button>
+          <button type="button" class="text-btn" id="forgot">Olvidé mi contraseña</button>
+        </div>
+      </form>
+    </section>
+
+    <section data-view="password" class="view view--narrow" hidden>
+      <h1 class="admin-title">Contraseña nueva</h1>
+      <form id="password-form" class="stack" novalidate>
+        <div class="field">
+          <label for="new-password">Elegí una contraseña</label>
+          <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="new-password-hint">
+          <p class="hint" id="new-password-hint">Mínimo 10 caracteres.</p>
+        </div>
+        <p class="form-error" id="password-error" role="alert"></p>
+        <div class="row"><button type="submit" class="btn btn--accent">Guardar contraseña</button></div>
+      </form>
+    </section>
+
+    <section data-view="denied" class="view view--narrow" hidden>
+      <h1 class="admin-title">Sin permiso</h1>
+      <p>La cuenta <strong id="denied-email"></strong> existe, pero no está anotada como administradora. Se agrega en Supabase: es el paso 4 de <strong>supabase/SUPABASE_SETUP.md</strong>.</p>
+    </section>
+
+    <section data-view="list" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1 class="admin-title">Proyectos<sup class="title-sup" id="list-count"></sup></h1>
+          <p class="hint">La web los muestra en este orden. Los primeros 6 publicados se ven de entrada; el resto, con “Ver todos”.</p>
+        </div>
+        <button type="button" class="btn btn--accent" id="new-project">Nuevo proyecto</button>
+      </div>
+      <ol class="rows" id="rows" role="list"></ol>
+    </section>
+
+    <section data-view="form" class="view" hidden>
+      <button type="button" class="text-btn" id="form-back">Volver a proyectos</button>
+      <h1 class="admin-title" id="form-title">Nuevo proyecto</h1>
+
+      <form id="project-form" novalidate>
+        <fieldset class="block">
+          <legend>Portada</legend>
+          <div class="cover">
+            <div>
+              <div class="card__media cover__preview" id="cover-preview" aria-hidden="true"></div>
+              <p class="hint">Así se ve en la tarjeta de la web.</p>
+            </div>
+            <div class="stack">
+              <div class="field">
+                <label class="drop" for="cover-input">
+                  <span class="drop__main">Subir portada</span>
+                  <span class="drop__sub">De 1 a 3 imágenes. JPG, PNG o WebP.</span>
+                </label>
+                <input class="drop__input" id="cover-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-describedby="cover-error">
+                <p class="field-error" id="cover-error"></p>
+              </div>
+              <ul class="thumbs" id="cover-list" role="list" aria-label="Imágenes de portada"></ul>
+              <div class="field">
+                <label for="bg_color">Color de fondo</label>
+                <div class="colors">
+                  <input type="color" id="bg_color" name="bg_color" value="#2e2e31">
+                  <div class="swatches" id="swatches" role="group" aria-label="Colores sugeridos"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Galería</legend>
+          <div class="field">
+            <label class="drop" for="gallery-input">
+              <span class="drop__main">Agregar imágenes</span>
+              <span class="drop__sub">Son las que se ven al abrir el proyecto, en este orden. Si no subís ninguna, se usa la portada.</span>
+            </label>
+            <input class="drop__input" id="gallery-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-describedby="gallery-error">
+            <p class="field-error" id="gallery-error"></p>
+          </div>
+          <ul class="thumbs" id="gallery-list" role="list" aria-label="Imágenes de la galería"></ul>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Textos</legend>
+          <p class="hint">El inglés es opcional: lo que dejes vacío se muestra en español.</p>
+          <div class="langs">
+            <p class="langs__head" aria-hidden="true">Español</p>
+            <p class="langs__head" aria-hidden="true">Inglés</p>
+
+            <div class="field">
+              <label for="title_es">Título <span class="sr-only">en español</span> <span class="req">(obligatorio)</span></label>
+              <input id="title_es" name="title_es" type="text" maxlength="80" required aria-describedby="title-error">
+              <p class="field-error" id="title-error"></p>
+            </div>
+            <div class="field" lang="en">
+              <label for="title_en" lang="es">Título <span class="sr-only">en inglés</span></label>
+              <input id="title_en" name="title_en" type="text" maxlength="80">
+            </div>
+
+            <div class="field">
+              <label for="kind_es">Tipo de proyecto <span class="sr-only">en español</span></label>
+              <input id="kind_es" name="kind_es" type="text" maxlength="60" placeholder="Ej.: Experiencia profesional">
+            </div>
+            <div class="field" lang="en">
+              <label for="kind_en" lang="es">Tipo de proyecto <span class="sr-only">en inglés</span></label>
+              <input id="kind_en" name="kind_en" type="text" maxlength="60" placeholder="E.g. Professional experience">
+            </div>
+
+            <div class="field">
+              <label for="role_es">Tu rol <span class="sr-only">en español</span></label>
+              <input id="role_es" name="role_es" type="text" maxlength="120" placeholder="Ej.: Guion, grabación y edición">
+            </div>
+            <div class="field" lang="en">
+              <label for="role_en" lang="es">Tu rol <span class="sr-only">en inglés</span></label>
+              <input id="role_en" name="role_en" type="text" maxlength="120" placeholder="E.g. Scriptwriting and editing">
+            </div>
+
+            <div class="field">
+              <label for="summary_es">Resumen corto <span class="sr-only">en español</span></label>
+              <textarea id="summary_es" name="summary_es" rows="3" maxlength="240" aria-describedby="summary-hint"></textarea>
+              <p class="hint" id="summary-hint">Va en la tarjeta, que muestra 3 renglones. Si lo dejás vacío se usa la descripción.</p>
+            </div>
+            <div class="field" lang="en">
+              <label for="summary_en" lang="es">Resumen corto <span class="sr-only">en inglés</span></label>
+              <textarea id="summary_en" name="summary_en" rows="3" maxlength="240"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="description_es">Descripción completa <span class="sr-only">en español</span></label>
+              <textarea id="description_es" name="description_es" rows="7" maxlength="3000"></textarea>
+            </div>
+            <div class="field" lang="en">
+              <label for="description_en" lang="es">Descripción completa <span class="sr-only">en inglés</span></label>
+              <textarea id="description_en" name="description_en" rows="7" maxlength="3000"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Datos</legend>
+          <div class="field" role="group" aria-labelledby="tags-label" aria-describedby="tags-error">
+            <span class="label" id="tags-label">Categorías <span class="req">(de 1 a 3)</span></span>
+            <div class="checks" id="tags"></div>
+            <p class="field-error" id="tags-error"></p>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="year">Año</label>
+              <input id="year" name="year" type="text" maxlength="30" placeholder="Ej.: 2026 o 2024 — 2025">
+            </div>
+            <div class="field">
+              <label for="client">Cliente</label>
+              <input id="client" name="client" type="text" maxlength="80">
+            </div>
+          </div>
+          <div class="field">
+            <label for="external_url">Link externo</label>
+            <input id="external_url" name="external_url" type="url" inputmode="url" spellcheck="false" autocapitalize="none" placeholder="https://…" aria-describedby="link-error">
+            <p class="field-error" id="link-error"></p>
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="external_label_es">Texto del botón del link, en español</label>
+              <input id="external_label_es" name="external_label_es" type="text" maxlength="40" placeholder="Ver online">
+            </div>
+            <div class="field" lang="en">
+              <label for="external_label_en" lang="es">Texto del botón del link, en inglés</label>
+              <input id="external_label_en" name="external_label_en" type="text" maxlength="40" placeholder="View online">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="save-bar">
+          <label class="switch">
+            <input type="checkbox" id="is_visible" name="is_visible" role="switch" checked>
+            <span class="switch__track" aria-hidden="true"></span>
+            <span id="visible-label">Publicado</span>
+          </label>
+          <p class="save-bar__status" id="save-status" role="status" aria-live="polite"></p>
+          <div class="save-bar__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="form-cancel">Cancelar</button>
+            <button type="submit" class="btn btn--accent btn--sm" id="form-save">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 class="confirm__title" id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button type="button" class="btn btn--outline btn--sm" id="confirm-no">Cancelar</button>
+      <button type="button" class="btn btn--dark btn--sm" id="confirm-yes"></button>
+    </div>
+  </dialog>
+
+  <noscript><p class="container">El panel necesita JavaScript.</p></noscript>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
+    integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="./supabase-config.js?v=1"></script>
+  <script src="./admin.js?v=1"></script>
+</body>
+</html>
