@@ -11,5 +11,5 @@
 
    Mientras queden estos textos, la web muestra los proyectos de respaldo.
    ========================================================= */
-const SUPABASE_URL = "PEGAR_ACA_LA_URL_DEL_PROYECTO";
-const SUPABASE_ANON_KEY = "PEGAR_ACA_LA_CLAVE_PUBLICA";
+const SUPABASE_URL = "https://peclubfeortwkjeiahzk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ZT2cNJ1DrbTY8MxDC3x5gQ_wGta_JL0";
