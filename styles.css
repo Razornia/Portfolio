@@ -691,52 +691,6 @@ button.thumb { border: 0; padding: 0; cursor: pointer; }
   .board, .board img { transition: none; }
 }
 
-/* =========================================================
-   TEMPORAL — Variantes de paleta para elegir (?paletas en la URL).
-   Cuando se elija una, sus valores pasan a :root y se borra este bloque.
-   ========================================================= */
-/* B · Banner: fiel al LinkedIn — crema, grafito cálido y el rojo-naranja de la flecha */
-html[data-palette="banner"] {
-  --bone: #f5f2ee; --bone-2: #ebe6e0;
-  --ink: #1f1f1f; --ink-soft: #4d4a47;
-  --carbon: #2b2928; --carbon-2: #363331; --carbon-deep: #211f1e;
-  --text-on-dark: #f5f2ee; --muted-on-dark: #bdb7b1;
-  --accent: #d0401c; --on-accent: #ffffff;
-  --accent-ink: #b0361a; --accent-on-dark: #f2734f;
-}
-/* C · Marino: el azul de su foto llevado a marino, con el mismo rojo-naranja */
-html[data-palette="marino"] {
-  --bone: #f4f2ee; --bone-2: #e4e8ee;
-  --ink: #13203a; --ink-soft: #46516b;
-  --carbon: #14213a; --carbon-2: #1e2d4c; --carbon-deep: #0f1a2e;
-  --line-light: rgba(19, 32, 58, 0.16);
-  --text-on-dark: #f4f2ee; --muted-on-dark: #aeb8cb;
-  --accent: #d0401c; --on-accent: #ffffff;
-  --accent-ink: #b0361a; --accent-on-dark: #ff7d57;
-}
-/* D · Niebla: la nebulosa del banner — gris azulado frío con acento durazno */
-html[data-palette="niebla"] {
-  --bone: #eef0ef; --bone-2: #dfe4e4;
-  --ink: #1b2226; --ink-soft: #4a5458;
-  --carbon: #2c353b; --carbon-2: #374249; --carbon-deep: #232a2f;
-  --line-light: rgba(27, 34, 38, 0.15);
-  --text-on-dark: #eef0ef; --muted-on-dark: #b2bcc0;
-  --accent: #f09a72; --on-accent: #1b2226;
-  --accent-ink: #a4482a; --accent-on-dark: #f3a582;
-}
-.palette-switch {
-  position: fixed; left: 1rem; bottom: 1rem; z-index: 200;
-  display: flex; align-items: center; gap: .35rem; padding: .4rem .45rem .4rem .9rem;
-  background: #fff; color: #111; border-radius: 999px; font: 600 .8rem/1 system-ui, -apple-system, "Segoe UI", sans-serif; /* temporal: no usa la fuente del sitio para que entre en el celular */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-}
-.palette-switch button {
-  border: 1px solid #ccc; background: #fff; color: #111; border-radius: 999px;
-  padding: .45rem .8rem; font: inherit; cursor: pointer;
-}
-.palette-switch button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
-
-
 /* Libertad Mono (la tipografía de Nacho): todo lo que se cliquea, las etiquetas y los rótulos chicos.
    Los textos de lectura quedan en Archivo (body) y los títulos en Anton. */
 .btn, .filter, .card__cta, .pill-link, .lang__btn, .link-row, .contact__mail-link, .footer__top, .skip-link,

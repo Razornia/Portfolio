@@ -768,25 +768,3 @@ window.addEventListener("scroll", () => { if (tipTarget) { tip.classList.remove(
 $("#year").textContent = new Date().getFullYear();
 applyLang(lang);
 requestAnimationFrame(() => document.body.classList.add("is-loaded"));
-
-/* =========================================================
-   TEMPORAL — Selector de paletas para comparar (visible abajo a la izquierda).
-   Cuando se elija una, se borra este bloque y su CSS.
-   ========================================================= */
-(() => {
-  const params = new URLSearchParams(location.search);
-  const options = [["", "Actual"], ["banner", "Banner"], ["marino", "Marino"], ["niebla", "Niebla"]];
-  const chosen = params.get("paleta") ?? sessionStorage.getItem("paleta") ?? "";
-  const set = (value) => {
-    if (value) document.documentElement.dataset.palette = value;
-    else delete document.documentElement.dataset.palette;
-    sessionStorage.setItem("paleta", value);
-    $$(".palette-switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
-  };
-  const bar = document.createElement("div");
-  bar.className = "palette-switch";
-  bar.innerHTML = `<span>Paleta</span>` + options.map(([v, label]) => `<button type="button" data-value="${v}">${label}</button>`).join("");
-  bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set(b.dataset.value); });
-  document.body.append(bar);
-  set(chosen);
-})();
