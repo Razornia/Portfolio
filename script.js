@@ -280,6 +280,7 @@ const I18N = {
     "contact.cv": "Descargar CV",
     "contact.portfolio": "Portfolio completo",
     "footer.top": "Volver arriba",
+    "footer.admin": "Ingresar al panel",
     "modal.close": "Cerrar"
   },
   en: {
@@ -341,6 +342,7 @@ const I18N = {
     "contact.cv": "Download CV (Spanish)",
     "contact.portfolio": "Full portfolio",
     "footer.top": "Back to top",
+    "footer.admin": "Admin login",
     "modal.close": "Close"
   }
 };

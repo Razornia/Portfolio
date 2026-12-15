@@ -521,6 +521,10 @@ section { position: relative; }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
   padding-block: 1.5rem; font-size: .85rem; color: var(--muted-on-dark);
 }
+.footer__left { display: flex; align-items: center; gap: .9rem; }
+.footer__lock { position: relative; display: inline-flex; font-size: 1.15rem; color: var(--muted-on-dark); transition: color .2s var(--ease); }
+.footer__lock:hover { color: var(--accent-on-dark); }
+.footer__lock::after { content: ""; position: absolute; inset: -14px; } /* zona táctil de 44px */
 .footer__top { text-decoration: none; font-weight: 600; color: var(--text-on-dark); }
 .footer__top:hover { color: var(--accent-on-dark); }
 
