@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..100,300..700&display=swap" rel="stylesheet">
 
   <link rel="preload" href="assets/fonts/LibertadMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body id="top">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
@@ -46,6 +46,7 @@
           <button type="button" class="lang__btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <a class="btn btn--accent btn--sm" href="assets/cv/CV_IgnacioCaillon.pdf" download data-i18n="nav.cv">Descargar CV</a>
+        <a class="lock-btn" href="./admin.html" rel="nofollow"><span class="sr-only" data-i18n="nav.admin">Ingresar al panel</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 7.5h9v6h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/></svg></a>
         <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">
           <span class="sr-only" data-i18n="nav.menu">Menú</span>
           <span class="menu-btn__bar" aria-hidden="true"></span>
@@ -220,10 +221,7 @@
 
       <footer class="footer">
         <div class="container footer__inner">
-          <div class="footer__left">
-            <p>© <span id="year">2026</span> Ignacio Caillon · Buenos Aires</p>
-            <a href="./admin.html" class="footer__lock" rel="nofollow"><span class="sr-only" data-i18n="footer.admin">Ingresar al panel</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 7.5h9v6h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/></svg></a>
-          </div>
+          <p>© <span id="year">2026</span> Ignacio Caillon · Buenos Aires</p>
           <a href="#top" class="footer__top"><span data-i18n="footer.top">Volver arriba</span> <svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 13V3M4 7l4-4 4 4"/></svg></a>
         </div>
       </footer>
@@ -256,6 +254,6 @@
   </dialog>
 
   <script src="supabase-config.js?v=2"></script>
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

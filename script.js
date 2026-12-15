@@ -229,6 +229,7 @@ const I18N = {
     "nav.contact": "Contacto",
     "nav.cv": "Descargar CV",
     "nav.menu": "Menú",
+    "nav.admin": "Ingresar al panel",
     "hero.tag1": "Comunicación institucional",
     "hero.tag2": "Redes sociales",
     "hero.tag3": "Producción audiovisual",
@@ -280,7 +281,6 @@ const I18N = {
     "contact.cv": "Descargar CV",
     "contact.portfolio": "Portfolio completo",
     "footer.top": "Volver arriba",
-    "footer.admin": "Ingresar al panel",
     "modal.close": "Cerrar"
   },
   en: {
@@ -291,6 +291,7 @@ const I18N = {
     "nav.contact": "Contact",
     "nav.cv": "Download CV",
     "nav.menu": "Menu",
+    "nav.admin": "Admin login",
     "hero.tag1": "Institutional communication",
     "hero.tag2": "Social media",
     "hero.tag3": "Audiovisual production",
@@ -342,7 +343,6 @@ const I18N = {
     "contact.cv": "Download CV (Spanish)",
     "contact.portfolio": "Full portfolio",
     "footer.top": "Back to top",
-    "footer.admin": "Admin login",
     "modal.close": "Close"
   }
 };

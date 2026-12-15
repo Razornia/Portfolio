@@ -175,6 +175,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .lang__btn[aria-pressed="true"] { background: var(--ink); color: var(--bone); }
 
+/* Candado: entrada al panel de administración */
+.lock-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; font-size: 1.05rem;
+  border: 1px solid var(--line-light); color: inherit;
+  transition: background-color .25s, color .25s, border-color .25s;
+}
+.lock-btn:hover { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+
 .menu-btn {
   display: none;
   width: 42px; height: 42px; border-radius: var(--radius);
@@ -521,10 +530,6 @@ section { position: relative; }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
   padding-block: 1.5rem; font-size: .85rem; color: var(--muted-on-dark);
 }
-.footer__left { display: flex; align-items: center; gap: .9rem; }
-.footer__lock { position: relative; display: inline-flex; font-size: 1.15rem; color: var(--muted-on-dark); transition: color .2s var(--ease); }
-.footer__lock:hover { color: var(--accent-on-dark); }
-.footer__lock::after { content: ""; position: absolute; inset: -14px; } /* zona táctil de 44px */
 .footer__top { text-decoration: none; font-weight: 600; color: var(--text-on-dark); }
 .footer__top:hover { color: var(--accent-on-dark); }
 
@@ -604,6 +609,8 @@ body.modal-open { overflow: hidden; }
   :root { --header-h: 60px; }
   .header__actions .btn--sm { display: none; }
   .brand { font-size: 1.15rem; }
+  .header__inner { gap: .5rem; }
+  .header__actions { gap: .4rem; }
 
   .hero__title { font-size: 15.2vw; }
   .hero__title .line { flex-wrap: wrap; justify-content: flex-start; overflow: visible; margin-top: 0; padding-top: .08em; }
@@ -623,6 +630,12 @@ body.modal-open { overflow: hidden; }
 
   .modal { width: 100vw; max-height: 100svh; border-radius: 0; margin: 0; height: 100svh; }
   .modal__inner { max-height: 100svh; }
+}
+
+/* Teléfonos muy angostos: que entre todo el encabezado */
+@media (max-width: 350px) {
+  .brand { font-size: 1rem; }
+  .brand__star { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -722,7 +735,7 @@ button.thumb { border: 0; padding: 0; cursor: pointer; }
 /* Zonas táctiles: en pantallas táctiles el área que responde al dedo llega a ~44px
    sin cambiar cómo se ve el botón (la agranda un ::after invisible) */
 @media (pointer: coarse), (max-width: 640px) {
-  .menu-btn { width: 44px; height: 44px; }
+  .menu-btn, .lock-btn { width: 44px; height: 44px; }
   .lang__btn, .filter, .link-row, .footer__top, .strip-toggle, .btn--sm { position: relative; }
   .lang__btn::after, .filter::after, .link-row::after, .footer__top::after, .strip-toggle::after, .btn--sm::after {
     content: ""; position: absolute; inset: -5px 0;
