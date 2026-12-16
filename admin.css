@@ -56,7 +56,7 @@
 .login__main { display: grid; gap: 1.5rem; max-width: 26rem; width: 100%; }
 .login__art {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; overflow: hidden;
-  height: min(40rem, 74vh); padding-inline: .75rem; background: var(--carbon);
+  width: 100%; aspect-ratio: 1 / .92; max-height: min(40rem, 74vh); padding-inline: .75rem; background: var(--carbon);
 }
 .login__col { display: grid; gap: .75rem; align-content: start; margin-top: -2.5rem; }
 .login__col:nth-child(2) { margin-top: .75rem; }
@@ -239,7 +239,7 @@
 }
 @media (max-width: 860px) {
   .login { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .login__art { height: 9.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .login__art { height: 9.5rem; aspect-ratio: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .admin .header__actions .btn--sm { display: inline-flex; padding-inline: .8em; font-size: .75rem; }
