@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..100,300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=21">
-  <link rel="stylesheet" href="./admin.css?v=1">
+  <link rel="stylesheet" href="./styles.css?v=22">
+  <link rel="stylesheet" href="./admin.css?v=2">
 </head>
 <body class="admin">
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -28,6 +28,13 @@
   </header>
 
   <main class="container admin-main" id="main" tabindex="-1">
+    <nav class="tabs" id="tabs" aria-label="Secciones del panel" hidden>
+      <button type="button" class="tab" data-go="list">Proyectos</button>
+      <button type="button" class="tab" data-go="profile">Perfil y CV</button>
+      <button type="button" class="tab" data-go="categories">Categorías</button>
+      <button type="button" class="tab" data-go="backup">Copia</button>
+    </nav>
+
     <!-- Avisos generales: guardado, errores -->
     <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
 
@@ -39,7 +46,19 @@
       <p>Mientras tanto la web sigue funcionando con los proyectos de respaldo.</p>
     </section>
 
-    <section data-view="login" class="view view--narrow" hidden>
+    <section data-view="login" class="view login" hidden>
+      <div class="login__art" aria-hidden="true">
+        <div class="login__col">
+          <img src="./assets/img/work/facm-linder.jpg" alt=""><img src="./assets/img/work/redlaco-unete.jpg" alt=""><img src="./assets/img/work/youth-post-3.jpg" alt="">
+        </div>
+        <div class="login__col">
+          <img src="./assets/img/work/youth-post-4.jpg" alt=""><img src="./assets/img/work/ludiq-flyer-1.jpg" alt=""><img src="./assets/img/work/berryz-paleta.jpg" alt="">
+        </div>
+        <div class="login__col">
+          <img src="./assets/img/work/bienvenido-kv.jpg" alt=""><img src="./assets/img/work/facm-goldsmith.jpg" alt=""><img src="./assets/img/work/facm-coral.jpg" alt="">
+        </div>
+      </div>
+      <div class="login__main">
       <h1 class="admin-title">Ingresar</h1>
       <form id="login-form" class="stack" novalidate>
         <div class="field">
@@ -56,6 +75,7 @@
           <button type="button" class="text-btn" id="forgot">Olvidé mi contraseña</button>
         </div>
       </form>
+      </div>
     </section>
 
     <section data-view="password" class="view view--narrow" hidden>
@@ -80,7 +100,7 @@
       <div class="view-head">
         <div>
           <h1 class="admin-title">Proyectos<sup class="title-sup" id="list-count"></sup></h1>
-          <p class="hint">La web los muestra en este orden. Los primeros 6 publicados se ven de entrada; el resto, con “Ver todos”.</p>
+          <p class="hint">La web los muestra en este orden: arrastralos para cambiarlo. Los primeros 6 publicados se ven de entrada.</p>
         </div>
         <button type="button" class="btn btn--accent" id="new-project">Nuevo proyecto</button>
       </div>
@@ -91,9 +111,11 @@
       <button type="button" class="text-btn" id="form-back">Volver a proyectos</button>
       <h1 class="admin-title" id="form-title">Nuevo proyecto</h1>
 
+      <div class="with-index">
+      <nav class="index" data-index="project-form" aria-label="Secciones del formulario"></nav>
       <form id="project-form" novalidate>
         <fieldset class="block">
-          <legend>Portada</legend>
+          <legend><span class="legend-num">[ 01 ]</span> Portada</legend>
           <div class="cover">
             <div>
               <div class="card__media cover__preview" id="cover-preview" aria-hidden="true"></div>
@@ -121,7 +143,7 @@
         </fieldset>
 
         <fieldset class="block">
-          <legend>Galería</legend>
+          <legend><span class="legend-num">[ 02 ]</span> Galería</legend>
           <div class="field">
             <label class="drop" for="gallery-input">
               <span class="drop__main">Agregar imágenes</span>
@@ -134,7 +156,7 @@
         </fieldset>
 
         <fieldset class="block">
-          <legend>Textos</legend>
+          <legend><span class="legend-num">[ 03 ]</span> Textos</legend>
           <p class="hint">El inglés es opcional: lo que dejes vacío se muestra en español.</p>
           <div class="langs">
             <p class="langs__head" aria-hidden="true">Español</p>
@@ -190,7 +212,7 @@
         </fieldset>
 
         <fieldset class="block">
-          <legend>Datos</legend>
+          <legend><span class="legend-num">[ 04 ]</span> Datos</legend>
           <div class="field" role="group" aria-labelledby="tags-label" aria-describedby="tags-error">
             <span class="label" id="tags-label">Categorías <span class="req">(de 1 a 3)</span></span>
             <div class="checks" id="tags"></div>
@@ -232,12 +254,152 @@
           <p class="save-bar__status" id="save-status" role="status" aria-live="polite"></p>
           <div class="save-bar__actions">
             <button type="button" class="btn btn--outline btn--sm" id="form-cancel">Cancelar</button>
+            <button type="button" class="btn btn--outline btn--sm" id="form-preview">Vista previa</button>
             <button type="submit" class="btn btn--accent btn--sm" id="form-save">Guardar</button>
           </div>
         </div>
       </form>
+      </div>
+    </section>
+
+    <section data-view="profile" class="view" hidden>
+      <h1 class="admin-title">Perfil y CV</h1>
+
+      <div class="with-index">
+      <nav class="index" data-index="profile-form" aria-label="Secciones del formulario"></nav>
+      <form id="profile-form" novalidate>
+        <fieldset class="block">
+          <legend><span class="legend-num">[ 01 ]</span> CV</legend>
+          <p class="cv-now" id="cv-now"></p>
+          <div class="field">
+            <label class="drop" for="cv-input">
+              <span class="drop__main">Subir CV nuevo</span>
+              <span class="drop__sub">Un PDF de hasta 10 MB. Reemplaza al anterior en los dos botones “Descargar CV”.</span>
+            </label>
+            <input class="drop__input" id="cv-input" type="file" accept="application/pdf,.pdf" aria-describedby="cv-error">
+            <p class="field-error" id="cv-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend><span class="legend-num">[ 02 ]</span> Disponibilidad</legend>
+          <label class="switch">
+            <input type="checkbox" id="status_visible" name="status_visible" role="switch">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span>Mostrar en el inicio que estás disponible</span>
+          </label>
+          <div class="langs">
+            <p class="langs__head" aria-hidden="true">Español</p>
+            <p class="langs__head" aria-hidden="true">Inglés</p>
+            <div class="field">
+              <label for="status_es">Texto del aviso <span class="sr-only">en español</span></label>
+              <input id="status_es" name="status_es" type="text" maxlength="60" aria-describedby="status-error">
+              <p class="field-error" id="status-error"></p>
+            </div>
+            <div class="field" lang="en">
+              <label for="status_en" lang="es">Texto del aviso <span class="sr-only">en inglés</span></label>
+              <input id="status_en" name="status_en" type="text" maxlength="60">
+            </div>
+            <div class="field">
+              <label for="contact_es">Texto de contacto <span class="sr-only">en español</span></label>
+              <textarea id="contact_es" name="contact_es" rows="3" maxlength="300" aria-describedby="contact-hint"></textarea>
+              <p class="hint" id="contact-hint">Va al final de la web, junto a “¿Hablamos?”.</p>
+            </div>
+            <div class="field" lang="en">
+              <label for="contact_en" lang="es">Texto de contacto <span class="sr-only">en inglés</span></label>
+              <textarea id="contact_en" name="contact_en" rows="3" maxlength="300"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend><span class="legend-num">[ 03 ]</span> Sobre mí</legend>
+          <div class="langs">
+            <p class="langs__head" aria-hidden="true">Español</p>
+            <p class="langs__head" aria-hidden="true">Inglés</p>
+            <div class="field">
+              <label for="about1_es">Párrafo principal <span class="sr-only">en español</span> <span class="req">(obligatorio)</span></label>
+              <textarea id="about1_es" name="about1_es" rows="7" maxlength="900" required aria-describedby="about-error"></textarea>
+              <p class="field-error" id="about-error"></p>
+            </div>
+            <div class="field" lang="en">
+              <label for="about1_en" lang="es">Párrafo principal <span class="sr-only">en inglés</span></label>
+              <textarea id="about1_en" name="about1_en" rows="7" maxlength="900"></textarea>
+            </div>
+            <div class="field">
+              <label for="about2_es">Segundo párrafo <span class="sr-only">en español</span></label>
+              <textarea id="about2_es" name="about2_es" rows="6" maxlength="900"></textarea>
+            </div>
+            <div class="field" lang="en">
+              <label for="about2_en" lang="es">Segundo párrafo <span class="sr-only">en inglés</span></label>
+              <textarea id="about2_en" name="about2_en" rows="6" maxlength="900"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend><span class="legend-num">[ 04 ]</span> Experiencia</legend>
+          <p class="hint">Trabajos y estudios, del más nuevo al más viejo. Lo que dejes vacío en inglés se muestra en español.</p>
+          <div id="edit-experience"></div>
+        </fieldset>
+
+        <fieldset class="block">
+          <legend><span class="legend-num">[ 05 ]</span> Habilidades</legend>
+          <div id="edit-skills"></div>
+          <h2 class="sub">Herramientas</h2>
+          <div id="edit-tools"></div>
+          <h2 class="sub">Idiomas</h2>
+          <div id="edit-languages"></div>
+        </fieldset>
+
+        <div class="save-bar">
+          <p class="save-bar__status" id="profile-status" role="status" aria-live="polite"></p>
+          <div class="save-bar__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="profile-preview">Vista previa</button>
+            <button type="submit" class="btn btn--accent btn--sm" id="profile-save">Guardar</button>
+          </div>
+        </div>
+      </form>
+      </div>
+    </section>
+
+    <section data-view="categories" class="view view--medium" hidden>
+      <h1 class="admin-title">Categorías</h1>
+      <p class="hint">Son los botones que filtran los proyectos en la web, en este orden. Solo se ven las que tienen algún proyecto publicado. Si cambiás un nombre, se actualiza en todos los proyectos. Para eliminar una, primero sacala de los proyectos que la usan.</p>
+      <form id="categories-form" novalidate>
+        <div id="edit-categories"></div>
+        <div class="save-bar">
+          <p class="save-bar__status" id="categories-status" role="status" aria-live="polite"></p>
+          <div class="save-bar__actions">
+            <button type="submit" class="btn btn--accent btn--sm" id="categories-save">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section data-view="backup" class="view view--medium" hidden>
+      <h1 class="admin-title">Copia de seguridad</h1>
+      <p>Descarga un archivo ZIP con todos los proyectos (también los ocultos), sus textos e imágenes, las categorías, tu perfil y el CV.</p>
+      <p class="hint">El plan gratis de Supabase no guarda copias. Conviene bajar una cada vez que cargues proyectos nuevos y guardarla en tu Drive o en tu compu.</p>
+      <div class="row">
+        <button type="button" class="btn btn--accent" id="backup-btn">Descargar copia</button>
+        <p class="save-bar__status" id="backup-status" role="status" aria-live="polite"></p>
+      </div>
     </section>
   </main>
+
+  <!-- Vista previa: la web de verdad, con los datos que todavía no se guardaron -->
+  <dialog class="preview" id="preview" aria-labelledby="preview-title">
+    <div class="preview__bar">
+      <h2 class="preview__title" id="preview-title">Vista previa</h2>
+      <div class="lang" role="group" aria-label="Tamaño de pantalla">
+        <button type="button" class="lang__btn" data-size="desktop" aria-pressed="true">Compu</button>
+        <button type="button" class="lang__btn" data-size="mobile" aria-pressed="false">Celular</button>
+      </div>
+      <button type="button" class="btn btn--dark btn--sm" id="preview-close">Cerrar</button>
+    </div>
+    <div class="preview__stage" id="preview-stage"></div>
+  </dialog>
 
   <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <h2 class="confirm__title" id="confirm-title"></h2>
@@ -253,6 +415,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
     integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="./supabase-config.js?v=2"></script>
-  <script src="./admin.js?v=1"></script>
+  <script src="./admin.js?v=2"></script>
 </body>
 </html>

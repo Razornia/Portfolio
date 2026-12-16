@@ -207,6 +207,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tag { color: var(--ink-soft); border-color: var(--line-light); }
 
 .status { display: inline-flex; align-items: center; gap: .55rem; font-size: .85rem; font-weight: 500; }
+.status[hidden], .about p:empty, .contact__text:empty { display: none; }
+.is-preview .reveal { transition: none; }
+.is-preview .lock-btn { display: none; } /* vista previa del panel */
 .status__dot {
   width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
 }

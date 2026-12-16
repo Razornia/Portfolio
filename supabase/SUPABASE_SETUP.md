@@ -23,7 +23,8 @@ los mails para recuperar la contraseña solo les llegan a los miembros de la cue
 2. Pegá todo el contenido de `schema.sql` y tocá **Run**. Tiene que decir *Success*.
    Si aparece un aviso porque el archivo elimina políticas, es normal: las vuelve a crear enseguida.
 3. Abrí otra consulta, pegá todo `seed.sql` y tocá **Run**.
-4. Para comprobarlo: en **Table Editor → projects** tiene que haber 10 filas.
+4. Abrí otra más, pegá todo `actualizacion-1.sql` y tocá **Run**. Suma las categorías, el perfil y el CV.
+5. Para comprobarlo: en **Table Editor**, `projects` tiene que tener 10 filas, `categories` 4 y `site_profile` 1.
 
 ## 3. Cerrar el registro y crear el usuario
 
@@ -82,6 +83,12 @@ Hace falta para que funcione el enlace de "Olvidé mi contraseña".
 1. Entrá al panel, editá un proyecto y guardá. El cambio tiene que verse al recargar la web.
 2. Creá uno de prueba como **Borrador oculto**: no tiene que aparecer en la web. Después eliminalo.
 
+## Si la base ya estaba funcionando
+
+Para sumar las categorías, el perfil y el CV a una base creada antes, alcanza con ejecutar `actualizacion-1.sql`
+en **SQL Editor**. No toca los proyectos cargados. Hasta que se ejecute, la web y el listado de proyectos funcionan
+igual que antes, y las secciones **Perfil y CV** y **Categorías** avisan que falta este paso.
+
 ---
 
 ## Para tener en cuenta
@@ -94,8 +101,9 @@ Hay 90 días para hacerlo: después ya no se puede recuperar desde ahí. El plan
 **Espacio.** El plan gratis incluye alrededor de 1 GB de archivos. El panel achica las fotos antes de subirlas,
 así que alcanza para cientos de imágenes. Los límites vigentes están en https://supabase.com/pricing.
 
-**Copia de seguridad.** El plan gratis no la incluye. Cada tanto conviene bajar una desde
-**Table Editor → projects → Export → CSV**. Trae los textos y los links, no los archivos de las imágenes.
+**Copia de seguridad.** El plan gratis no la incluye. En el panel, la sección **Copia** descarga un ZIP con todos los
+textos, las imágenes, las categorías, el perfil y el CV. Conviene bajar una cada vez que se cargan proyectos nuevos.
+El ZIP sirve para guardar y consultar: el panel no tiene un botón para volver a cargarlo.
 
 **Si la web no muestra un cambio:** recargá la página. Si sigue igual, abrí la consola del navegador: si dice
 *"Supabase no respondió"*, revisá que el proyecto no esté en pausa y que los datos del paso 5 estén bien.
@@ -106,5 +114,6 @@ así que alcanza para cientos de imágenes. Los límites vigentes están en http
 |---|---|
 | `supabase/schema.sql` | Crea la tabla, los permisos y la carpeta de imágenes. Se puede volver a ejecutar. |
 | `supabase/seed.sql` | Carga los 10 proyectos originales. |
+| `supabase/actualizacion-1.sql` | Suma categorías, perfil y CV editables. Se puede volver a ejecutar. |
 | `supabase-config.js` | Dirección y clave pública del proyecto. |
 | `admin.html`, `admin.css`, `admin.js` | El panel. |

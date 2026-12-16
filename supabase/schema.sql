@@ -4,7 +4,7 @@
 --
 --  Cómo usarlo: Supabase → SQL Editor → New query → pegar todo → Run.
 --  Se puede volver a ejecutar sin romper nada ni perder proyectos.
---  Después de este archivo va seed.sql (carga los 10 proyectos actuales).
+--  Después de este archivo van seed.sql (los 10 proyectos) y actualizacion-1.sql (categorías, perfil y CV).
 -- =========================================================
 
 -- ---------- 1. Quién administra ----------
@@ -64,10 +64,7 @@ create table if not exists public.projects (
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
 
-  constraint projects_tags_ok check (
-    cardinality(tags) between 1 and 3
-    and tags <@ array['Institucional', 'Redes & Contenido', 'Audiovisual', 'Estrategia']::text[]
-  ),
+  constraint projects_tags_ok check (cardinality(tags) between 1 and 3), -- las categorías válidas se controlan en actualizacion-1.sql
   constraint projects_bg_ok      check (bg_color ~ '^#[0-9a-fA-F]{6}$'),
   constraint projects_cover_ok   check (jsonb_typeof(cover_extra_urls) = 'array' and jsonb_array_length(cover_extra_urls) <= 2),
   constraint projects_gallery_ok check (jsonb_typeof(gallery_urls) = 'array'),

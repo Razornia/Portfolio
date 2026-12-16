@@ -1,7 +1,8 @@
 /* =========================================================
    Ignacio Caillon — Portfolio
-   Los proyectos se cargan desde el panel (admin.html) y vienen de Supabase.
-   Los textos fijos de la web están acá arriba: SKILLS e I18N.
+   Los proyectos, las categorías, el CV y "Sobre mí" se editan desde el panel (admin.html)
+   y vienen de Supabase. Los demás textos de la web están en I18N.
+   SKILLS, TAGS y los textos de "Sobre mí" de acá son el respaldo por si Supabase no responde.
    ========================================================= */
 
 /* ---------------------------------------------------------
@@ -179,10 +180,10 @@ const FALLBACK_PROJECTS = [
 ];
 
 /* ---------------------------------------------------------
-   TAGS: pocos y consistentes. Cada proyecto usa 1 a 3.
+   TAGS (respaldo): las categorías reales se editan en el panel. Cada proyecto usa 1 a 3.
    El filtro de la sección Proyectos se arma solo a partir de esta lista.
    --------------------------------------------------------- */
-const TAGS = {
+let TAGS = {
   institutional: { es: "Institucional",     en: "Institutional" },
   social:        { es: "Redes & Contenido", en: "Social & Content" },
   audiovisual:   { es: "Audiovisual",       en: "Audiovisual" },
@@ -353,6 +354,10 @@ const I18N = {
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
+// Vista previa: el panel abre la web adentro suyo con ?vista=1 y le pasa los datos sin guardar (showPreview)
+const PREVIEW = new URLSearchParams(location.search).has("vista") && window.parent !== window;
+
+let PROFILE = null; // CV y "Sobre mí" cargados desde el panel. Sin esto se usan los textos de I18N
 let lang = getInitialLang();
 
 function getInitialLang() {
@@ -365,7 +370,7 @@ function getInitialLang() {
   return "es";
 }
 
-const t = (key) => I18N[lang][key] ?? I18N.es[key] ?? key;
+const t = (key) => PROFILE?.texts[key]?.[lang] ?? I18N[lang][key] ?? I18N.es[key] ?? key;
 const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------- Datos: Supabase, con respaldo ---------- */
@@ -373,7 +378,7 @@ let PROJECTS = [];
 let loading = true; // mientras se espera a Supabase se ven tarjetas vacías
 
 const both = (es, en) => ({ es: es || "", en: en || es || "" }); // sin versión en inglés, se muestra la española
-const isImg = (u) => typeof u === "string" && /^(https:\/\/|assets\/)/.test(u);
+const isImg = (u) => typeof u === "string" && (PREVIEW ? /^(https:\/\/|assets\/|blob:)/ : /^(https:\/\/|assets\/)/).test(u);
 const imgList = (v) => (Array.isArray(v) ? v.filter(isImg) : []);
 
 const fromStatic = (p) => ({
@@ -381,6 +386,31 @@ const fromStatic = (p) => ({
   title: both(p.title), kind: p.kind, role: p.role, desc: p.desc, summary: p.desc,
   board: p.board.map(W), gallery: p.gallery.map(W), link: p.link || null
 });
+
+// Las categorías llegan por nombre; si alguna no está en la lista, se agrega para no perderla
+function tagKey(name) {
+  const found = Object.keys(TAGS).find((k) => TAGS[k].es === name);
+  if (found) return found;
+  const key = `extra-${Object.keys(TAGS).length}`;
+  TAGS = { ...TAGS, [key]: both(name) };
+  return key;
+}
+const setTags = (rows) => { TAGS = Object.fromEntries(rows.map((c) => [c.id, both(c.name_es, c.name_en)])); };
+
+const fromProfile = (d) => {
+  const pairs = (v) => (Array.isArray(v) ? v : []).map((x) => both(x.es, x.en)).filter((x) => x.es);
+  const ours = typeof SUPABASE_URL === "string" && `${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/`;
+  return {
+    open: d.status_visible !== false && !!d.status_es,
+    texts: {
+      "hero.status": both(d.status_es, d.status_en), "contact.text": both(d.contact_es, d.contact_en),
+      "about.p1": both(d.about1_es, d.about1_en), "about.p2": both(d.about2_es, d.about2_en)
+    },
+    experience: (Array.isArray(d.experience) ? d.experience : []).map((x) => ({ date: both(x.date_es, x.date_en), role: both(x.role_es, x.role_en), org: both(x.org_es, x.org_en) })),
+    skills: pairs(d.skills), tools: pairs(d.tools), languages: pairs(d.languages),
+    cv: ours && String(d.cv_url || "").startsWith(ours) ? d.cv_url : null
+  };
+};
 
 const fromRow = (r) => {
   const desc = both(r.description_es, r.description_en);
@@ -390,7 +420,7 @@ const fromRow = (r) => {
   const label = both(r.external_label_es, r.external_label_en);
   return {
     id: r.id,
-    tags: (r.tags || []).map((name) => Object.keys(TAGS).find((k) => TAGS[k].es === name)).filter(Boolean),
+    tags: (r.tags || []).map(tagKey),
     bg: /^#[0-9a-f]{6}$/i.test(r.bg_color || "") ? r.bg_color : "#2e2e31",
     year: r.year || "", client: r.client || "",
     title: both(r.title_es, r.title_en), kind: both(r.kind_es, r.kind_en), role: both(r.role_es, r.role_en),
@@ -406,27 +436,53 @@ const fromRow = (r) => {
 const hasSupabase = () => typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string"
   && /^https:\/\/\S+$/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 && !/PEGAR/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
 
-async function loadProjects() {
-  if (!hasSupabase()) { PROJECTS = FALLBACK_PROJECTS.map(fromStatic); loading = false; return; }
-  // Lectura directa de la API de Supabase: la web pública no necesita bajar el SDK completo
-  const query = "select=id,title_es,title_en,tags,kind_es,kind_en,role_es,role_en,year,client,summary_es,summary_en,description_es,description_en,"
-    + "cover_url,cover_extra_urls,bg_color,gallery_urls,external_url,external_label_es,external_label_en"
-    + "&is_visible=eq.true&order=display_order.asc,created_at.desc";
+// Lectura directa de la API de Supabase: la web pública no necesita bajar el SDK completo
+async function api(path) {
   const headers = { apikey: SUPABASE_ANON_KEY };
   if (SUPABASE_ANON_KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`; // claves "anon" del formato anterior
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 7000);
   try {
-    const res = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/projects?${query}`, { headers, signal: ctrl.signal });
+    const res = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${path}`, { headers, signal: ctrl.signal });
     if (!res.ok) throw new Error(`respuesta ${res.status}`);
-    PROJECTS = (await res.json()).map(fromRow);
-  } catch (err) {
-    console.warn("Supabase no respondió: se muestra la copia de respaldo de los proyectos.", err);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function loadSite() {
+  if (!hasSupabase()) { PROJECTS = FALLBACK_PROJECTS.map(fromStatic); loading = false; return; }
+  const [rows, cats, prof] = await Promise.allSettled([
+    api("projects?select=id,title_es,title_en,tags,kind_es,kind_en,role_es,role_en,year,client,summary_es,summary_en,description_es,description_en,"
+      + "cover_url,cover_extra_urls,bg_color,gallery_urls,external_url,external_label_es,external_label_en"
+      + "&is_visible=eq.true&order=display_order.asc,created_at.desc"),
+    api("categories?select=id,name_es,name_en&order=display_order.asc"),
+    api("site_profile?select=data")
+  ]);
+  if (rows.status === "fulfilled") {
+    if (cats.status === "fulfilled" && cats.value.length) setTags(cats.value);
+    PROJECTS = rows.value.map(fromRow);
+  } else {
+    console.warn("Supabase no respondió: se muestra la copia de respaldo de los proyectos.", rows.reason);
     PROJECTS = FALLBACK_PROJECTS.map(fromStatic);
-  } finally {
-    clearTimeout(timer);
-    loading = false;
   }
+  if (prof.status === "fulfilled" && prof.value[0]?.data) PROFILE = fromProfile(prof.value[0].data);
+  loading = false;
+}
+
+// La llama el panel (misma dirección web) para mostrar cómo queda algo antes de guardarlo
+function showPreview({ projects, categories, profile, open, section }) {
+  if (!PREVIEW) return;
+  closeModal();
+  loading = false;
+  setTags(categories);
+  PROJECTS = projects.map(fromRow);
+  PROFILE = profile ? fromProfile(profile) : null;
+  showAll = true;
+  applyLang(lang);
+  $$(".reveal").forEach((el) => el.classList.add("is-in"));
+  const card = open && $(`.card__btn[data-project="${CSS.escape(open)}"]`);
+  (card ? card.closest(".card") : $(section || "#top") || document.body).scrollIntoView({ block: card ? "center" : "start", behavior: "instant" });
+  if (card) { lastTrigger = card; openProject(open); }
 }
 
 /* ---------- Render ---------- */
@@ -605,8 +661,30 @@ addEventListener("resize", () => {
   clearTimeout(stripTimer); stripTimer = setTimeout(startStrips, 200);
 });
 
-function renderSkills() {
-  $("#skills-list").innerHTML = SKILLS[lang].map((s) => `<li>${escapeHTML(s)}</li>`).join("");
+/* CV, disponibilidad y "Sobre mí" */
+const CV_FILE = "assets/cv/CV_IgnacioCaillon.pdf";
+function renderProfile() {
+  const status = $(".status");
+  status.style.visibility = loading ? "hidden" : ""; // hasta saber si Nacho lo dejó prendido, no se muestra
+  status.hidden = !!PROFILE && !PROFILE.open;
+  // ?download hace que el PDF se descargue con ese nombre en vez de abrirse
+  $$("[data-cv]").forEach((a) => { a.href = PROFILE?.cv ? `${PROFILE.cv}?download=CV_IgnacioCaillon.pdf` : CV_FILE; });
+
+  const items = (list) => list.map((x) => `<li>${escapeHTML(x[lang])}</li>`).join("");
+  $("#skills-list").innerHTML = PROFILE ? items(PROFILE.skills) : SKILLS[lang].map((s) => `<li>${escapeHTML(s)}</li>`).join("");
+  if (!PROFILE) return; // lo demás ya está en el HTML
+  $("#timeline").innerHTML = PROFILE.experience.map((x) => `
+    <li>
+      ${x.date[lang] ? `<span class="timeline__date">${escapeHTML(x.date[lang])}</span>` : ""}
+      <strong>${escapeHTML(x.role[lang])}</strong>
+      ${x.org[lang] ? `<span>${escapeHTML(x.org[lang])}</span>` : ""}
+    </li>`).join("");
+  $("#tools-list").innerHTML = items(PROFILE.tools);
+  $("#langs-list").innerHTML = items(PROFILE.languages);
+  // Lo que quedó vacío no deja un título suelto
+  $("#timeline").closest(".about__block").hidden = !PROFILE.experience.length;
+  $("#tools-list").parentElement.hidden = !PROFILE.tools.length;
+  $("#langs-list").parentElement.hidden = !PROFILE.languages.length;
 }
 
 /* ---------- Idioma ---------- */
@@ -614,13 +692,13 @@ function applyLang(next) {
   lang = next;
   document.documentElement.lang = lang;
   document.title = t("meta.title");
-  try { localStorage.setItem("lang", lang); } catch (_) { /* nada */ }
+  if (!PREVIEW) try { localStorage.setItem("lang", lang); } catch (_) { /* nada */ }
 
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$(".lang__btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
 
   renderProjects();
-  renderSkills();
+  renderProfile();
   toast.classList.remove("is-visible");
   fitHero();
 }
@@ -883,7 +961,8 @@ window.addEventListener("scroll", () => { if (tipTarget) { tip.classList.remove(
 
 /* ---------- Inicio ---------- */
 $("#year").textContent = new Date().getFullYear();
-if (!hasSupabase()) loadProjects(); // sin Supabase no hay nada que esperar
+if (!PREVIEW && !hasSupabase()) loadSite(); // sin Supabase no hay nada que esperar
 applyLang(lang);
-if (loading) loadProjects().then(renderProjects);
+if (PREVIEW) document.documentElement.classList.add("is-preview"); // los datos los manda el panel
+else if (loading) loadSite().then(() => applyLang(lang));
 requestAnimationFrame(() => document.body.classList.add("is-loaded"));
